@@ -28,10 +28,16 @@ function logRequest(request: Fastify.FastifyRequest, notFound = false) {
 	);
 }
 
+const SEARCH_INDEX_TTL_MS = 60_000;
+
 export class ContentServer {
 	//private models: Models;
 	private server: Fastify.FastifyInstance;
 	//private config: ConfigFile;
+	private searcher: FuzzySearch<Video> | null = null;
+	private searchIndexBuiltAt = 0;
+	private searchIndexGeneration = 0;
+	private searchIndexPromise: Promise<FuzzySearch<Video>> | null = null;
 
 	constructor(
 		prisma: PrismaClient,
@@ -59,7 +65,7 @@ export class ContentServer {
 			const limitParam = req.query.limit;
 			const unreadParam = req.query.unread;
 			const typesPre = req.query.type?.split(",") ?? [];
-			const searchQuery = req.query.search;
+			const searchQuery = req.query.search?.trim();
 			const types: VideoType[] = [];
 			for (const type of typesPre) {
 				if (type in VideoType) {
@@ -112,7 +118,7 @@ export class ContentServer {
 				};
 			}
 			let documentsRaw: Video[];
-			if (searchQuery == null) {
+			if (searchQuery == null || searchQuery.length === 0) {
 				// More efficient to do pagination this way if there is no search query
 				documentsRaw = await prisma.video.findMany({
 					where: filter,
@@ -121,16 +127,33 @@ export class ContentServer {
 					orderBy: { date: "desc" }
 				});
 			} else {
-				const allVideos = await prisma.video.findMany({
-					where: filter,
-					orderBy: { date: "desc" }
+				const searcher = await this.getSearchIndex(prisma);
+				// The index covers every video, so apply the same filters that would
+				// otherwise be passed to Prisma here.
+				const results = searcher.search(searchQuery).filter((result) => {
+					const video = result.item;
+					if (unreadParam?.toLowerCase() == "true" && !video.unread) {
+						return false;
+					}
+					if (types.length > 0 && !types.includes(video.type)) {
+						return false;
+					}
+					if (
+						!config.showSubscriberOnly &&
+						video.availability === "subscriber_only"
+					) {
+						return false;
+					}
+					return true;
 				});
-				const searcher = new FuzzySearch(allVideos, {
-					keys: ["title", "displayName", "username"]
-				});
-				const results = searcher.search(searchQuery);
+				// Fuse already sorts by relevance; use date as a tie-breaker.
+				results.sort(
+					(a, b) =>
+						(a.score ?? 0) - (b.score ?? 0) ||
+						b.item.date.getTime() - a.item.date.getTime()
+				);
 				const skip = (page - 1) * limit;
-				documentsRaw = results.slice(skip, skip + limit).map((i) => i.item);
+				documentsRaw = results.slice(skip, skip + limit).map((r) => r.item);
 			}
 			const documents = documentsRaw.map((d) => {
 				return {
@@ -188,6 +211,9 @@ export class ContentServer {
 						modifiedCount += result.count;
 					}
 				}
+				if (modifiedCount > 0) {
+					this.invalidateSearchIndex();
+				}
 				res.status(200).send({ modifiedCount });
 				return;
 			}
@@ -216,5 +242,56 @@ export class ContentServer {
 				);
 			}
 		);
+	}
+
+	public invalidateSearchIndex(): void {
+		this.searchIndexGeneration++;
+		this.searcher = null;
+		this.searchIndexBuiltAt = 0;
+		this.searchIndexPromise = null;
+	}
+
+	private getSearchIndex(prisma: PrismaClient): Promise<FuzzySearch<Video>> {
+		if (
+			this.searcher != null &&
+			Date.now() - this.searchIndexBuiltAt <= SEARCH_INDEX_TTL_MS
+		) {
+			return Promise.resolve(this.searcher);
+		}
+		if (this.searchIndexPromise == null) {
+			const generation = this.searchIndexGeneration;
+			this.searchIndexPromise = this.buildSearchIndex(prisma, generation).finally(
+				() => {
+					this.searchIndexPromise = null;
+				}
+			);
+		}
+		return this.searchIndexPromise;
+	}
+
+	private async buildSearchIndex(
+		prisma: PrismaClient,
+		generation: number
+	): Promise<FuzzySearch<Video>> {
+		const allVideos = await prisma.video.findMany({
+			orderBy: { date: "desc" }
+		});
+		const searcher = new FuzzySearch(allVideos, {
+			keys: [
+				{ name: "title", weight: 0.5 },
+				{ name: "displayName", weight: 0.2 },
+				{ name: "username", weight: 0.15 },
+				{ name: "description", weight: 0.15 }
+			],
+			threshold: 0.4,
+			ignoreLocation: true,
+			minMatchCharLength: 2,
+			includeScore: true
+		});
+		if (generation === this.searchIndexGeneration) {
+			this.searcher = searcher;
+			this.searchIndexBuiltAt = Date.now();
+		}
+		return searcher;
 	}
 }

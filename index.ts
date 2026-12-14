@@ -35,6 +35,7 @@ const configFile: ConfigFile = JSON.parse(
 );
 
 const channels = new Channels(configFile);
+let contentServer: ContentServer | undefined;
 let currentlyFetching = false;
 
 let subscriptions: Subscriptions;
@@ -126,6 +127,7 @@ async function updateFeeds(): Promise<void> {
 				configFile.purgeUnsubscribed
 			);
 		}
+		contentServer?.invalidateSearchIndex();
 	} finally {
 		if (fs.existsSync(TMP_DIR)) {
 			fs.rmSync(TMP_DIR, { recursive: true });
@@ -147,7 +149,7 @@ function feedInterval() {
 }
 
 function main() {
-	new ContentServer(prisma, configFile, logUncaughtException);
+	contentServer = new ContentServer(prisma, configFile, logUncaughtException);
 	feedInterval();
 }
 
