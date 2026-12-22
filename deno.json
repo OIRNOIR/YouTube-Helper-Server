@@ -22,7 +22,7 @@
 		"@prisma/client": "npm:@prisma/client@7.10.1",
 		"discord.js": "npm:discord.js@14.28.1",
 		"dotenv": "npm:dotenv@18.0.10",
-		"fastify": "npm:fastify@5.12.9",
+		"fastify": "npm:fastify@5.12.10",
 		"fuse.js": "npm:fuse.js@7.5.0",
 		"prisma": "npm:prisma@7.10.1"
 	},
