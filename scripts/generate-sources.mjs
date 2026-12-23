@@ -10,7 +10,7 @@ const files = readdirSync(dir).filter(
 
 const lines = files.map(
 	(f) =>
-		`export { default as ${f.replace(/\.ts$/, "")} } from './${f.replace(/\.ts$/, "")}';`
+		`export { default as ${f.replace(/\.ts$/, "")} } from "./${f.replace(/\.ts$/, "")}";`
 );
 writeFileSync(
 	join(dir, "index.ts"),
