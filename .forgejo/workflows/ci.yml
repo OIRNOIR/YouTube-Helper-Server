@@ -23,9 +23,6 @@ jobs:
             - name: Setup pnpm
               uses: pnpm/action-setup@v6
 
-            - name: Approve Build Scripts
-              run: pnpm approve-scripts npm:prisma npm:@prisma/engines
-
             - name: Install dependencies
               run: pnpm install
               shell: bash
