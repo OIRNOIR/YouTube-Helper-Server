@@ -2,4 +2,4 @@
 
 set -e
 npm run build
-exec node dist/index.js
+exec node --enable-source-maps dist/index.js
