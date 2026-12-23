@@ -23,6 +23,9 @@ jobs:
             - name: Setup pnpm
               uses: pnpm/action-setup@v6
 
+            - name: Setup pnpm workspace
+              run: ./scripts/ci-workspace.sh
+
             - name: Install dependencies
               run: pnpm install
               shell: bash
@@ -55,6 +58,9 @@ jobs:
 
             - name: Setup pnpm
               uses: pnpm/action-setup@v6
+
+            - name: Setup pnpm workspace
+              run: ./scripts/ci-workspace.sh
 
             - name: Install dependencies
               run: pnpm install
