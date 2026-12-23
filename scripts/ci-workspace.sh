@@ -7,3 +7,5 @@ allowBuilds:
     prisma: true
 minimumReleaseAge: 8400
 EOF
+
+cat ../pnpm-workspace.yaml
