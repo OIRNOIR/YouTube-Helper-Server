@@ -32,7 +32,7 @@ jobs:
                       prisma: true
                   minimumReleaseAge: 8400
                   EOF
-                  
+
                   cat ./pnpm-workspace.yaml
 
             - name: Install dependencies
@@ -77,7 +77,7 @@ jobs:
                       prisma: true
                   minimumReleaseAge: 8400
                   EOF
-                  
+
                   cat ./pnpm-workspace.yaml
 
             - name: Install dependencies
