@@ -57,6 +57,6 @@
 		"indentWidth": 1
 	},
 	"files": {
-		"includes": ["**", "!**/prisma/generated"]
+		"includes": ["**", "!**/prisma/generated", "!**/dist"]
 	}
 }

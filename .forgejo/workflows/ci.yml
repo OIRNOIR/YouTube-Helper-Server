@@ -13,26 +13,21 @@ jobs:
     typecheck:
         name: Typecheck
         timeout-minutes: 15
-        runs-on: deno
+        runs-on: debian
         steps:
-            - name: Log Deno Version
-              run: deno --version
-
             - name: Check out code
               uses: actions/checkout@v7.0.1
               with:
                   submodules: true
 
-            - name: Make deno.json changes
-              run: |
-                  sed -i "s/\"name\": \"youtube-helper\"/\"name\": \"youtube-helper\",\\n\\t\"nodeModulesDir\": \"auto\",\\n\\t\"minimumDependencyAge\": \"P7D\"/g" ./deno.json
-              shell: bash
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v6
 
             - name: Approve Build Scripts
-              run: deno approve-scripts npm:prisma npm:@prisma/engines
+              run: pnpm approve-scripts npm:prisma npm:@prisma/engines
 
             - name: Install dependencies
-              run: deno install
+              run: pnpm install
               shell: bash
               env:
                   PRISMA_CLI_BINARY_TARGETS: "debian-openssl-3.0.x"
@@ -41,36 +36,34 @@ jobs:
               run: echo "DATABASE_URL=postgresql://user:dummy@localhost:5432/dummy_db" >> $GITHUB_ENV
 
             - name: Generate Prisma
-              run: deno task -r db:generate
+              run: pnpm run db:generate
               shell: bash
               env:
                   PRISMA_CLI_BINARY_TARGETS: "debian-openssl-3.0.x"
 
             - name: Run Check
-              run: deno task typecheck
+              run: pnpm run typecheck
               env:
                   CI: 1
                   PRISMA_CLI_BINARY_TARGETS: "debian-openssl-3.0.x"
     stylecheck:
         name: Style Check
         timeout-minutes: 15
-        runs-on: deno
+        runs-on: debian
         steps:
             - name: Check out code
               uses: actions/checkout@v7.0.1
               with:
                   submodules: true
 
-            - name: Make deno.json changes
-              run: |
-                  sed -i "s/\"name\": \"youtube-helper\"/\"name\": \"youtube-helper\",\\n\\t\"nodeModulesDir\": \"auto\",\\n\\t\"minimumDependencyAge\": \"P7D\"/g" ./deno.json
-              shell: bash
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v6
 
             - name: Install dependencies
-              run: deno install
+              run: pnpm install
               shell: bash
 
             - name: Run Check
-              run: deno task style:check
+              run: pnpm run style:check
               env:
                   CI: 1

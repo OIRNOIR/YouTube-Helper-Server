@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { setTimeout } from "node:timers";
+import { inspect } from "node:util";
 /* cspell: disable-next-line */
 import { msToShort, shuffle } from "@oirnoir/util";
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -14,13 +15,14 @@ import {
 } from "./constants.ts";
 import { PrismaClient } from "./prisma/generated/prisma/client.ts";
 import { Source } from "./Source.ts";
+import * as sources from "./sources";
 import { Channels } from "./structures/Channels.ts";
 import { ContentServer } from "./structures/ContentServer.ts";
 import { execAsync, splitDiscordMessage } from "./util.ts";
 
 const __dirname = path.dirname(new URL(import.meta.url).pathname);
 
-envConfig({ quiet: true, path: path.join(__dirname, ".env") });
+envConfig({ quiet: true, path: path.join(__dirname, "..", ".env") });
 
 const prismaAdapter = new PrismaPg({
 	connectionString: process.env.DATABASE_URL
@@ -31,7 +33,7 @@ const prisma = new PrismaClient({
 });
 
 const configFile: ConfigFile = JSON.parse(
-	fs.readFileSync(path.join(__dirname, "config", "config.json"), "utf8")
+	fs.readFileSync(path.join(__dirname, "..", "config", "config.json"), "utf8")
 );
 
 const channels = new Channels(configFile);
@@ -53,7 +55,7 @@ async function updateFeeds(): Promise<void> {
 		currentlyFetching = true;
 		subscriptions = JSON.parse(
 			fs.readFileSync(
-				path.join(__dirname, "config", "subscriptions.json"),
+				path.join(__dirname, "..", "config", "subscriptions.json"),
 				"utf-8"
 			)
 		) as Subscriptions;
@@ -77,18 +79,14 @@ async function updateFeeds(): Promise<void> {
 			throw new Error("yt-dlp update error; check console for details");
 		}
 		await shuffle(subscriptionsArr);
-		const cookiesPath = path.join(__dirname, "config", "cookies.txt");
+		const cookiesPath = path.join(__dirname, "..", "config", "cookies.txt");
 		console.log("Loading sources");
-		const sources: Source[] = [];
-		for (const file of fs
-			.readdirSync(path.join(__dirname, "sources"))
-			.filter((f) => f.endsWith(".ts"))) {
-			const imported = await import(path.join(__dirname, "sources", file));
-			const source = new imported.default();
+		const instances: Source[] = Object.values(sources).map((cls) => {
+			const source = new (cls as new () => Source)();
 			if (!(source instanceof Source))
-				throw new Error("Incorrect class constructed");
-			sources.push(source);
-		}
+				throw new Error(`Incorrect class constructed: ${cls.name}`);
+			return source;
+		});
 		console.log("Starting the timer");
 		const start = Date.now();
 		for (let i = 0; i < subscriptionsArr.length; i++) {
@@ -102,7 +100,7 @@ async function updateFeeds(): Promise<void> {
 				fs.rmSync(TMP_DIR, { recursive: true });
 			}
 			fs.mkdirSync(TMP_DIR);
-			const source = sources.find((s) => s.identifyURL(channelURI));
+			const source = instances.find((s) => s.identifyURL(channelURI));
 			if (source == undefined)
 				throw new Error(`No source found for ${channelURI}`);
 			const logPrefix = `(${i + 1}/${subscriptionsArr.length}) `;
@@ -120,7 +118,7 @@ async function updateFeeds(): Promise<void> {
 				Date.now() - start
 			)}. See you soon!`
 		);
-		for (const source of sources) {
+		for (const source of instances) {
 			await source.postRunTasks(
 				prisma,
 				subscriptionsArr,
@@ -167,7 +165,7 @@ async function logUncaughtException(err: unknown): Promise<number> {
 		}
 		const text = `${ping} UNCAUGHT (YouTube Helper)\`\`\`Stack:\n${String(
 			stack
-		)}\n\nInspected:\n${Deno.inspect(err)}\n\`\`\``;
+		)}\n\nInspected:\n${inspect(err)}\n\`\`\``;
 		const msgs = splitDiscordMessage(text, { prepend: "```\n", append: "\n```" });
 		for (const msg of msgs) {
 			await channels.errWebhook.send(msg);

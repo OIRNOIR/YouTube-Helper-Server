@@ -3,15 +3,15 @@ import "dotenv/config";
 import { defineConfig, env } from "prisma/config";
 
 export default defineConfig({
-	schema: path.join("prisma", "schema"),
+	schema: path.join("src", "prisma", "schema"),
 	migrations: {
-		path: path.join("prisma", "migrations")
+		path: path.join("src", "prisma", "migrations")
 	},
 	views: {
-		path: path.join("prisma", "views")
+		path: path.join("src", "prisma", "views")
 	},
 	typedSql: {
-		path: path.join("prisma", "queries")
+		path: path.join("src", "prisma", "queries")
 	},
 	datasource: {
 		url: env("DATABASE_URL")

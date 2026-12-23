@@ -1,0 +1,39 @@
+{
+	"name": "youtube-helper",
+	"version": "1.0.0",
+	"description": "Server for a self-hosted YouTube TUI",
+	"repository": {
+		"type": "git",
+		"url": "git@git.oirnoir.dev:OIRNOIR/YouTube-Helper-Server.git"
+	},
+	"license": "GPL-3.0",
+	"author": "OIRNOIR",
+	"type": "module",
+	"main": "src/index.ts",
+	"scripts": {
+		"build": "node scripts/generate-sources.mjs && esbuild src/index.ts --bundle --outfile=dist/index.js --format=esm --sourcemap --platform=node --packages=external",
+		"start": "pnpm run build && node dist/index.js",
+		"test": "echo \"Error: no test specified\" && exit 1",
+		"lint": "biome check . --write && biome lint",
+		"style:check": "biome ci . && biome lint",
+		"typecheck": "tsc --noEmit -p tsconfig.json",
+		"db:generate": "prisma generate --no-hints",
+		"db:migrate": "prisma migrate dev",
+		"db:deploy": "prisma migrate deploy"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@types/node": "26.6.12",
+		"esbuild": "0.28.2"
+	},
+	"dependencies": {
+		"@oirnoir/util": "0.0.67",
+		"@prisma/adapter-pg": "7.10.1",
+		"@prisma/client": "7.10.1",
+		"discord.js": "14.28.1",
+		"dotenv": "18.0.10",
+		"fastify": "5.12.10",
+		"fuse.js": "7.5.0",
+		"prisma": "7.10.1"
+	}
+}

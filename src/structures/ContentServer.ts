@@ -1,5 +1,5 @@
 import { isNumeric } from "@oirnoir/util";
-import Fastify from "fastify";
+import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import FuzzySearch from "fuse.js";
 import type { ConfigFile } from "../constants.ts";
 import {
@@ -9,11 +9,11 @@ import {
 } from "../prisma/generated/prisma/client.ts";
 import type { VideoAvailability } from "../prisma/generated/prisma/enums.ts";
 
-function toURL(request: Fastify.FastifyRequest) {
+function toURL(request: FastifyRequest) {
 	return new URL(`${request.protocol}://${request.host}${request.url}`);
 }
 
-function logRequest(request: Fastify.FastifyRequest, notFound = false) {
+function logRequest(request: FastifyRequest, notFound = false) {
 	const url = toURL(request);
 	console.log(
 		JSON.stringify({
@@ -32,7 +32,7 @@ const SEARCH_INDEX_TTL_MS = 60_000;
 
 export class ContentServer {
 	//private models: Models;
-	private server: Fastify.FastifyInstance;
+	private server: FastifyInstance;
 	//private config: ConfigFile;
 	private searcher: FuzzySearch<Video> | null = null;
 	private searchIndexBuiltAt = 0;

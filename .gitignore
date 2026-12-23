@@ -1,4 +1,5 @@
 node_modules/
+dist/
 config/
 *.DS_Store
 **/.env
