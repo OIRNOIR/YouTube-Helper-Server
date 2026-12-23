@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-cat << EOF > ../pnpm-workspace.yml
+cat << EOF > ../pnpm-workspace.yaml
 allowBuilds:
     "@prisma/engines": true
     esbuild: true
