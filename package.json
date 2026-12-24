@@ -37,5 +37,5 @@
 		"fuse.js": "7.5.0",
 		"prisma": "7.10.1"
 	},
-	"packageManager": "pnpm@12.30.0"
+	"packageManager": "pnpm@12.30.1"
 }
