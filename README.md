@@ -17,15 +17,15 @@ This assumes you would like to use Discord for error reporting and info logs.
 1. Clone this repository into a directory somewhere on your server, then cd to it.
 
 2. Install dependencies:
-    - [Deno](https://deno.com/)
-        - Can be installed via `pacman` on Arch Linux
+    - [NodeJS](https://nodejs.org/)
+    - [PNPM](https://pnpm.io/)
     - [yt-dlp](https://github.com/yt-dlp/yt-dlp/)
         - This project currently assumes you install the linux binary version, not via a package manager.
     - [FFmpeg](https://ffmpeg.org/)
     - PostgreSQL
 
-3. Install Deno packages:
-    - `deno install`
+3. Install PNPM packages:
+    - `pnpm install`
 
 4. Create config files
     - `cp -r config.example config`
@@ -54,19 +54,19 @@ This assumes you would like to use Discord for error reporting and info logs.
             - Please be careful with what you install. Extension impersonators are a known problem with obtaining cookies.txt.
 
 5. Migrate, then install the database
-    - `deno task db:deploy`
-    - `deno task db:generate`
+    - `pnpm run db:deploy`
+    - `pnpm run db:generate`
 
 ## Running
 
 Start the server with:
 
 ```bash
-deno run ./index.ts
+./scripts/run.sh
 ```
 
 I typically run this with [PM2](https://github.com/Unitech/pm2/). However, there are any number of ways
-to daemonize a deno project. It can also be configured with a reverse-proxy like `nginx`
+to daemonize a NodeJS project. It can also be configured with a reverse-proxy like `nginx`
 to forward requests to the server to the desired port. It should be configured so that a hostname
 you control can reach the backend port.
 
@@ -90,11 +90,11 @@ Instead, contributions may be proposed on [Codeberg](https://codeberg.org/OIRNOI
 that this Codeberg repo does not support automated CI. You should ensure that your code compiles and is correctly styled
 before opening a pull request:
 
-- Run `deno run lint` to format the code and ensure it is free of certain code smells. There should be no errors.
-- Run `deno run typecheck` to ensure that the TypeScript compiles completely. There should be no errors.
+- Run `pnpm run lint` to format the code and ensure it is free of certain code smells. There should be no errors.
+- Run `pnpm run typecheck` to ensure that the TypeScript compiles completely. There should be no errors.
 
-Need to make changes to the database schema? Run `deno task db:migrate` to create a SQL migration.
+Need to make changes to the database schema? Run `pnpm run db:migrate` to create a SQL migration.
 
-In this repo, the `deno.lock` file should not be committed.
+In this repo, the `pnpm-lock.yaml` file should not be committed.
 
 AI-generated contributions will not be accepted.
