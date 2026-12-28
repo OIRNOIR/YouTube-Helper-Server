@@ -28,7 +28,7 @@
 		"typescript": "7.1.2"
 	},
 	"dependencies": {
-		"@oirnoir/util": "0.0.67",
+		"@oirnoir/util": "0.0.69",
 		"@prisma/adapter-pg": "7.10.1",
 		"@prisma/client": "7.10.1",
 		"discord.js": "14.28.1",
