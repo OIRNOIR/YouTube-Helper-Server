@@ -12,6 +12,8 @@ This project started in July 2025 because I got tired of using YouTube's officia
 
 ## Installation: Linux
 
+<!-- cspell:ignore PGSQL rossmanngroup CLAIMID -->
+
 This assumes you would like to use Discord for error reporting and info logs.
 
 1. Clone this repository into a directory somewhere on your server, then cd to it.
